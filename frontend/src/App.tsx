@@ -1,122 +1,77 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import { NavLink, Route, Routes } from 'react-router-dom';
+import HomePage from './pages/HomePage';
+import BankAPage from './pages/BankAPage';
+import PlaceholderPage from './pages/PlaceholderPage';
+import { api } from './lib/api';
+import { clearWallet } from './lib/wallet';
 
-function App() {
-  const [count, setCount] = useState(0)
+export default function App() {
+  const reset = async () => {
+    if (!window.confirm('Wipe mesh database and local wallet?')) return;
+    await api.reset();
+    await clearWallet();
+    window.location.reload();
+  };
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+    <div className="app">
+      <header className="topbar">
+        <div className="brand">
+          🛡️ TrustID <span className="accent">· KYC Mesh</span>
         </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
+        <nav>
+          <NavLink to="/" end className={({ isActive }) => (isActive ? 'active' : '')}>
+            Home
+          </NavLink>
+          <NavLink to="/bank-a" className={({ isActive }) => (isActive ? 'active' : '')}>
+            TrustBank
+          </NavLink>
+          <NavLink to="/bank-b" className={({ isActive }) => (isActive ? 'active' : '')}>
+            FinNext
+          </NavLink>
+          <NavLink to="/wallet" className={({ isActive }) => (isActive ? 'active' : '')}>
+            Wallet
+          </NavLink>
+          <NavLink to="/mesh" className={({ isActive }) => (isActive ? 'active' : '')}>
+            Mesh Console
+          </NavLink>
+        </nav>
+        <button className="reset" onClick={reset}>
+          Reset demo
         </button>
-      </section>
+      </header>
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/bank-a" element={<BankAPage />} />
+        <Route
+          path="/bank-b"
+          element={
+            <PlaceholderPage
+              title="FinNext — Onboarding"
+              blurb="Verifier bank that either runs its own Video KYC or accepts a TrustID credential. Coming next."
+            />
+          }
+        />
+        <Route
+          path="/wallet"
+          element={
+            <PlaceholderPage
+              title="TrustID Wallet"
+              blurb="View your credentials, see consent history, revoke anytime. Coming next."
+            />
+          }
+        />
+        <Route
+          path="/mesh"
+          element={
+            <PlaceholderPage
+              title="Mesh Ops Console"
+              blurb="Live cluster graph, sessions feed, audit chain verifier. Coming next."
+            />
+          }
+        />
+      </Routes>
+    </div>
+  );
 }
-
-export default App
