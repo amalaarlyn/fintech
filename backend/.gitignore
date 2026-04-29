@@ -3,3 +3,4 @@ __pycache__/
 .venv/
 mesh.db
 *.db-journal
+issuer_keys/

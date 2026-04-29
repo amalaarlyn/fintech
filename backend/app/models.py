@@ -67,6 +67,60 @@ class Signal(Base):
     )
 
 
+class Credential(Base):
+    """Mesh-side credential registry. Stores zero plaintext PII.
+
+    Used for: status checks, revocation, audit linkage. The actual VC body
+    lives encrypted at rest in the user's wallet.
+    """
+
+    __tablename__ = "credentials"
+
+    id = Column(String(64), primary_key=True)
+    issuer_bank_id = Column(String(64), nullable=False, index=True)
+    issuer_did = Column(String(128), nullable=False)
+    holder_did = Column(String(128), nullable=False, index=True)
+    issued_at = Column(DateTime, default=datetime.utcnow)
+    expires_at = Column(DateTime, nullable=False)
+    status = Column(String(16), nullable=False, default="ACTIVE")
+    revoked_at = Column(DateTime, nullable=True)
+    revoked_reason = Column(String(128), nullable=True)
+    body_hash = Column(String(64), nullable=False, index=True)
+
+
+class UsedNonce(Base):
+    """Anti-replay: every presented (vc_id, verifier_did, nonce) is recorded
+    so a presentation cannot be replayed even if intercepted."""
+
+    __tablename__ = "used_nonces"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    vc_id = Column(String(64), nullable=False, index=True)
+    verifier_did = Column(String(128), nullable=False)
+    nonce = Column(String(64), nullable=False)
+    used_at = Column(DateTime, default=datetime.utcnow)
+
+    __table_args__ = (
+        Index("ix_nonce_unique", "vc_id", "verifier_did", "nonce", unique=True),
+    )
+
+
+class ConsentEvent(Base):
+    """Every credential use is logged for the user's consent dashboard."""
+
+    __tablename__ = "consent_events"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    vc_id = Column(String(64), nullable=False, index=True)
+    holder_did = Column(String(128), nullable=False, index=True)
+    verifier_bank_id = Column(String(64), nullable=False)
+    verifier_did = Column(String(128), nullable=False)
+    disclosed_fields = Column(String(512), nullable=False, default="")
+    predicates = Column(String(512), nullable=False, default="")
+    outcome = Column(String(16), nullable=False)
+    timestamp = Column(DateTime, default=datetime.utcnow, index=True)
+
+
 class AuditEntry(Base):
     """Tamper-evident SHA256 hash chain over every mesh action.
 
